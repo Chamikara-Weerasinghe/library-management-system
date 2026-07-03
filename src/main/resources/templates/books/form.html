@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${bookForm.id != null} ? 'Edit Book' : 'Add Book')}"></head>
+<body>
+<div class="app-layout">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div class="main-content">
+        <div th:replace="~{fragments/topbar :: topbar}"></div>
+        <div class="content-area">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+            <div class="page-header">
+                <div class="page-header-content">
+                    <h2 th:text="${bookForm.id != null} ? 'Edit Book' : 'Add New Book'">Add Book</h2>
+                    <p>Enter book details and inventory information</p>
+                </div>
+                <div class="page-header-actions">
+                    <a th:href="@{/books}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Back to Books</a>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <form th:action="${bookForm.id != null} ? @{/books/{id}/edit(id=${bookForm.id})} : @{/books/add}"
+                          th:object="${bookForm}" method="post" novalidate>
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+                        <div class="card-section">
+                            <div class="card-section-title">Basic Information</div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="title">Title <span class="required">*</span></label>
+                                    <input type="text" id="title" th:field="*{title}" class="form-control" th:classappend="${#fields.hasErrors('title')} ? 'error'">
+                                    <span class="error-text" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label for="isbn">ISBN <span class="required">*</span></label>
+                                    <input type="text" id="isbn" th:field="*{isbn}" class="form-control" th:classappend="${#fields.hasErrors('isbn')} ? 'error'">
+                                    <span class="error-text" th:if="${#fields.hasErrors('isbn')}" th:errors="*{isbn}"></span>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="author">Author <span class="required">*</span></label>
+                                    <input type="text" id="author" th:field="*{author}" class="form-control" th:classappend="${#fields.hasErrors('author')} ? 'error'">
+                                    <span class="error-text" th:if="${#fields.hasErrors('author')}" th:errors="*{author}"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label for="categoryId">Category <span class="required">*</span></label>
+                                    <select id="categoryId" th:field="*{categoryId}" class="form-control" th:classappend="${#fields.hasErrors('categoryId')} ? 'error'">
+                                        <option value="">Select a category</option>
+                                        <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"></option>
+                                    </select>
+                                    <span class="error-text" th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card-section">
+                            <div class="card-section-title">Publishing Information</div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="publisher">Publisher</label>
+                                    <input type="text" id="publisher" th:field="*{publisher}" class="form-control">
+                                </div>
+                                <div class="form-group">
+                                    <label for="publishedYear">Published Year</label>
+                                    <input type="number" id="publishedYear" th:field="*{publishedYear}" class="form-control" min="1000" max="2100">
+                                    <span class="error-text" th:if="${#fields.hasErrors('publishedYear')}" th:errors="*{publishedYear}"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card-section">
+                            <div class="card-section-title">Inventory Information</div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="totalCopies">Total Copies <span class="required">*</span></label>
+                                    <input type="number" id="totalCopies" th:field="*{totalCopies}" class="form-control" min="0">
+                                    <span class="error-text" th:if="${#fields.hasErrors('totalCopies')}" th:errors="*{totalCopies}"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label for="availableCopies">Available Copies <span class="required">*</span></label>
+                                    <input type="number" id="availableCopies" th:field="*{availableCopies}" class="form-control" min="0">
+                                    <span class="error-text" th:if="${#fields.hasErrors('availableCopies')}" th:errors="*{availableCopies}"></span>
+                                </div>
+                            </div>
+                            <span class="error-text" th:if="${#fields.hasErrors('availableCopiesValid')}" th:errors="*{availableCopiesValid}"></span>
+                        </div>
+
+                        <div class="card-section">
+                            <div class="card-section-title">Location and Description</div>
+                            <div class="form-group">
+                                <label for="shelfLocation">Shelf Location</label>
+                                <input type="text" id="shelfLocation" th:field="*{shelfLocation}" class="form-control" placeholder="e.g. A-101">
+                                <p class="form-hint">Physical location in the library</p>
+                            </div>
+                            <div class="form-group">
+                                <label for="description">Description</label>
+                                <textarea id="description" th:field="*{description}" class="form-control" rows="4" placeholder="Brief description of the book"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Save Book</button>
+                            <a th:href="@{/books}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div th:replace="~{fragments/footer :: footer}"></div>
+    </div>
+</div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

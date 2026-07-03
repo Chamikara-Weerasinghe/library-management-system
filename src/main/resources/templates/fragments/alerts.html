@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="alerts">
+    <div th:if="${successMessage}" class="alert alert-success" role="alert">
+        <i class="bi bi-check-circle"></i>
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="alert-close" onclick="this.parentElement.remove()" aria-label="Close alert">&times;</button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-error" role="alert">
+        <i class="bi bi-exclamation-circle"></i>
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="alert-close" onclick="this.parentElement.remove()" aria-label="Close alert">&times;</button>
+    </div>
+    <div th:if="${warningMessage}" class="alert alert-warning" role="alert">
+        <i class="bi bi-exclamation-triangle"></i>
+        <span th:text="${warningMessage}"></span>
+        <button type="button" class="alert-close" onclick="this.parentElement.remove()" aria-label="Close alert">&times;</button>
+    </div>
+    <div th:if="${infoMessage}" class="alert alert-info" role="alert">
+        <i class="bi bi-info-circle"></i>
+        <span th:text="${infoMessage}"></span>
+        <button type="button" class="alert-close" onclick="this.parentElement.remove()" aria-label="Close alert">&times;</button>
+    </div>
+</div>
+</body>
+</html>

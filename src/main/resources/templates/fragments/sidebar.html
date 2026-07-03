@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<aside class="sidebar" th:fragment="sidebar">
+    <div class="sidebar-brand">
+        <div class="sidebar-logo">
+            <div class="sidebar-logo-icon"><i class="bi bi-book-half"></i></div>
+            <div class="sidebar-logo-text">
+                <h2>Library Management</h2>
+                <span>Administration Portal</span>
+            </div>
+        </div>
+    </div>
+    <nav class="sidebar-nav" aria-label="Main navigation">
+        <a th:href="@{/dashboard}" th:classappend="${activePage == 'dashboard'} ? 'active' : ''">
+            <i class="bi bi-grid-1x2"></i> Dashboard
+        </a>
+        <a th:href="@{/books}" th:classappend="${activePage == 'books'} ? 'active' : ''">
+            <i class="bi bi-book"></i> Books
+        </a>
+        <a th:href="@{/categories}" th:classappend="${activePage == 'categories'} ? 'active' : ''">
+            <i class="bi bi-tags"></i> Categories
+        </a>
+        <a th:href="@{/members}" th:classappend="${activePage == 'members'} ? 'active' : ''">
+            <i class="bi bi-people"></i> Members
+        </a>
+        <a th:href="@{/loans/borrow}" th:classappend="${activePage == 'borrow'} ? 'active' : ''">
+            <i class="bi bi-arrow-right-circle"></i> Borrow a Book
+        </a>
+        <a th:href="@{/loans/active}" th:classappend="${activePage == 'active-loans'} ? 'active' : ''">
+            <i class="bi bi-journal-check"></i> Borrowed Books
+        </a>
+        <a th:href="@{/loans/return}" th:classappend="${activePage == 'return'} ? 'active' : ''">
+            <i class="bi bi-arrow-return-left"></i> Return a Book
+        </a>
+        <a th:href="@{/loans/overdue}" th:classappend="${activePage == 'overdue'} ? 'active' : ''">
+            <i class="bi bi-exclamation-triangle"></i> Overdue Books
+        </a>
+        <a th:href="@{/reports}" th:classappend="${activePage == 'reports'} ? 'active' : ''">
+            <i class="bi bi-bar-chart-line"></i> Reports
+        </a>
+    </nav>
+    <div class="sidebar-footer">
+        <div class="sidebar-user" th:if="${staffName != null}">
+            <div class="sidebar-user-avatar" th:text="${staffInitials}">SA</div>
+            <div class="sidebar-user-info">
+                <div class="sidebar-user-name" th:text="${staffName}">Staff</div>
+                <div class="sidebar-user-role">Library Staff</div>
+            </div>
+        </div>
+        <form th:action="@{/logout}" method="post" class="logout-form">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <button type="submit" class="sidebar-link logout-btn" aria-label="Logout">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </button>
+        </form>
+    </div>
+</aside>
+<div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+</body>
+</html>

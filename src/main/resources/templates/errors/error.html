@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Error')}"></head>
+<body class="error-page">
+<div class="error-content">
+    <div class="error-code"><i class="bi bi-exclamation-circle"></i></div>
+    <h2>Something went wrong</h2>
+    <p th:text="${errorMessage} ?: 'An unexpected error occurred. Please try again.'">Error message</p>
+    <div class="error-actions">
+        <a th:href="@{/dashboard}" class="btn btn-primary">Return to Dashboard</a>
+        <button type="button" class="btn btn-secondary" onclick="history.back()">Go Back</button>
+    </div>
+</div>
+</body>
+</html>

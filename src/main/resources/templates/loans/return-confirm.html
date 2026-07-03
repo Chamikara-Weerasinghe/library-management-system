@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Confirm Return')}"></head>
+<body>
+<div class="app-layout">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div class="main-content">
+        <div th:replace="~{fragments/topbar :: topbar}"></div>
+        <div class="content-area">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+            <div class="page-header">
+                <div class="page-header-content">
+                    <h2>Confirm Book Return</h2>
+                    <p>Review details before processing the return</p>
+                </div>
+            </div>
+
+            <div class="return-summary">
+                <h3 style="margin-bottom:1rem;font-size:1rem;">Return Summary</h3>
+                <div class="return-summary-grid">
+                    <div class="detail-item"><label>Book</label><span th:text="${loan.book.title}">Book</span></div>
+                    <div class="detail-item"><label>Member</label><span th:text="${loan.member.fullName}">Member</span></div>
+                    <div class="detail-item"><label>Borrowed Date</label><span th:text="${#temporals.format(loan.borrowedDate, 'dd MMM yyyy')}">Date</span></div>
+                    <div class="detail-item"><label>Due Date</label><span th:text="${#temporals.format(loan.dueDate, 'dd MMM yyyy')}">Date</span></div>
+                    <div class="detail-item" th:if="${overdueDays > 0}"><label>Days Overdue</label><span class="badge badge-danger" th:text="${overdueDays + ' days'}">0</span></div>
+                    <div class="detail-item"><label>Calculated Fine</label>
+                        <span class="fine-display" th:classappend="${overdueDays == 0} ? 'zero'" th:text="'Rs. ' + ${#numbers.formatDecimal(fine, 1, 2)}">Rs. 0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <form th:action="@{/loans/return}" th:object="${returnForm}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                        <input type="hidden" th:field="*{loanId}">
+                        <div class="form-group">
+                            <label for="notes">Return Notes</label>
+                            <textarea id="notes" th:field="*{notes}" class="form-control" rows="3" placeholder="Optional notes about this return..."></textarea>
+                        </div>
+                        <div class="form-actions" style="border-top:none;padding-top:0;">
+                            <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-check-lg"></i> Confirm Return</button>
+                            <a th:href="@{/loans/return}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div th:replace="~{fragments/footer :: footer}"></div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Borrowing Details')}"></head>
+<body>
+<div class="app-layout">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div class="main-content">
+        <div th:replace="~{fragments/topbar :: topbar}"></div>
+        <div class="content-area">
+            <div class="page-header">
+                <div class="page-header-content">
+                    <h2>Borrowing Details</h2>
+                    <p>Record ID: <span th:text="${loan.id}">1</span></p>
+                </div>
+                <div class="page-header-actions">
+                    <a th:if="${loan.status.name() != 'RETURNED'}" th:href="@{/loans/return/{id}(id=${loan.id})}" class="btn btn-primary"><i class="bi bi-arrow-return-left"></i> Return Book</a>
+                    <a th:href="@{/loans/active}" class="btn btn-secondary">Back</a>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <div class="detail-grid">
+                        <div class="detail-item"><label>Book</label><span th:text="${loan.book.title}">Book</span></div>
+                        <div class="detail-item"><label>ISBN</label><span th:text="${loan.book.isbn}">ISBN</span></div>
+                        <div class="detail-item"><label>Member</label><span th:text="${loan.member.fullName}">Member</span></div>
+                        <div class="detail-item"><label>Membership Number</label><span th:text="${loan.member.membershipNumber}">MEM</span></div>
+                        <div class="detail-item"><label>Borrowed Date</label><span th:text="${#temporals.format(loan.borrowedDate, 'dd MMM yyyy')}">Date</span></div>
+                        <div class="detail-item"><label>Due Date</label><span th:text="${#temporals.format(loan.dueDate, 'dd MMM yyyy')}">Date</span></div>
+                        <div class="detail-item"><label>Returned Date</label><span th:text="${loan.returnedDate != null} ? ${#temporals.format(loan.returnedDate, 'dd MMM yyyy')} : 'Not yet returned'">—</span></div>
+                        <div class="detail-item"><label>Status</label>
+                            <span class="badge" th:classappend="${loan.status.name() == 'OVERDUE'} ? 'badge-danger' : (${loan.status.name() == 'RETURNED'} ? 'badge-success' : 'badge-primary')"
+                                  th:text="${loan.status.name() == 'RETURNED'} ? 'Returned' : (${loan.status.name() == 'OVERDUE'} ? 'Overdue' : 'Borrowed')">Status</span>
+                        </div>
+                        <div class="detail-item" th:if="${overdueDays > 0}"><label>Days Overdue</label><span class="badge badge-danger" th:text="${overdueDays + ' days'}">0</span></div>
+                        <div class="detail-item"><label>Fine Amount</label><span th:text="'Rs. ' + ${#numbers.formatDecimal(fine, 1, 2)}">Rs. 0.00</span></div>
+                    </div>
+                    <div class="detail-item mt-2" th:if="${loan.notes != null and !loan.notes.isEmpty()}">
+                        <label>Notes</label>
+                        <p th:text="${loan.notes}">Notes</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div th:replace="~{fragments/footer :: footer}"></div>
+    </div>
+</div>
+</body>
+</html>

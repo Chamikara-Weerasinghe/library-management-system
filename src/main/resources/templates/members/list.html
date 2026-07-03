@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Members')}"></head>
+<body>
+<div class="app-layout">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div class="main-content">
+        <div th:replace="~{fragments/topbar :: topbar}"></div>
+        <div class="content-area">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+            <div class="page-header">
+                <div class="page-header-content">
+                    <h2>Members</h2>
+                    <p>Manage library membership and member profiles</p>
+                    <div class="page-header-meta" th:if="${members != null}">
+                        <span class="page-count"><i class="bi bi-people"></i> <span th:text="${members.totalElements + ' members'}">0 members</span></span>
+                    </div>
+                </div>
+                <div class="page-header-actions">
+                    <a th:href="@{/members/add}" class="btn btn-primary"><i class="bi bi-person-plus"></i> Register Member</a>
+                </div>
+            </div>
+
+            <form th:action="@{/members}" method="get" class="filter-bar">
+                <div class="form-group">
+                    <label for="keyword">Search</label>
+                    <input type="text" id="keyword" name="keyword" th:value="${keyword}" class="form-control" placeholder="Name, email, membership number, phone...">
+                </div>
+                <div class="form-group">
+                    <label for="status">Status</label>
+                    <select id="status" name="status" class="form-control">
+                        <option value="">All Status</option>
+                        <option th:each="s : ${T(com.chamikara.librarymanagement.enums.MemberStatus).values()}" th:value="${s}" th:text="${s}" th:selected="${status == s}"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="sortBy">Sort by</label>
+                    <select id="sortBy" name="sortBy" class="form-control">
+                        <option value="fullName" th:selected="${sortBy == 'fullName'}">Name</option>
+                        <option value="membershipNumber" th:selected="${sortBy == 'membershipNumber'}">Membership Number</option>
+                        <option value="joinedDate" th:selected="${sortBy == 'joinedDate'}">Join Date</option>
+                        <option value="createdAt" th:selected="${sortBy == 'createdAt'}">Date Registered</option>
+                    </select>
+                </div>
+                <input type="hidden" name="sortDir" th:value="${sortDir != null ? sortDir : 'desc'}">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Apply</button>
+                <a th:href="@{/members}" class="btn btn-secondary">Reset</a>
+            </form>
+
+            <div class="card" th:if="${members != null and !members.isEmpty()}">
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead><tr><th>Membership</th><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Actions</th></tr></thead>
+                        <tbody>
+                        <tr th:each="member : ${members.content}">
+                            <td th:text="${member.membershipNumber}">MEM-00001</td>
+                            <td>
+                                <span class="table-cell-primary" th:text="${member.fullName}">Name</span>
+                            </td>
+                            <td th:text="${member.email}">Email</td>
+                            <td th:text="${member.phoneNumber}">Phone</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${member.status.name() == 'ACTIVE'} ? 'badge-success' : (${member.status.name() == 'SUSPENDED'} ? 'badge-danger' : 'badge-secondary')"
+                                      th:text="${member.status}">Status</span>
+                            </td>
+                            <td class="table-actions">
+                                <a th:href="@{/members/{id}(id=${member.id})}" class="btn btn-icon btn-secondary" title="View profile" aria-label="View member"><i class="bi bi-eye"></i></a>
+                                <a th:href="@{/members/{id}/edit(id=${member.id})}" class="btn btn-icon btn-secondary" title="Edit member" aria-label="Edit member"><i class="bi bi-pencil"></i></a>
+                                <button type="button" class="btn btn-icon btn-danger" title="Delete member" aria-label="Delete member"
+                                        th:attr="data-confirm-delete=true, data-url=@{/members/{id}/delete(id=${member.id})}, data-name=${member.fullName}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="empty-state card" th:if="${members == null or members.isEmpty()}">
+                <i class="bi bi-people"></i>
+                <h3>No members found</h3>
+                <p>Register your first library member to get started.</p>
+                <a th:href="@{/members/add}" class="btn btn-primary">Register Member</a>
+            </div>
+
+            <div th:replace="~{fragments/pagination :: pagination(${members})}"></div>
+        </div>
+        <div th:replace="~{fragments/footer :: footer}"></div>
+    </div>
+</div>
+<div th:replace="~{fragments/confirm-modal :: confirmModal}"></div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

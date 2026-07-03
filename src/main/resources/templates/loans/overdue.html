@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Overdue Books')}"></head>
+<body>
+<div class="app-layout">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div class="main-content">
+        <div th:replace="~{fragments/topbar :: topbar}"></div>
+        <div class="content-area">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+            <div class="page-header">
+                <div class="page-header-content">
+                    <h2>Overdue Books</h2>
+                    <p>Books that have passed their due date</p>
+                </div>
+            </div>
+
+            <div class="report-stats-row" th:if="${overdueLoans != null and !overdueLoans.isEmpty()}">
+                <div class="report-stat">
+                    <div class="value" th:text="${overdueLoans != null ? #lists.size(overdueLoans) : 0}">0</div>
+                    <div class="label">Total Overdue Books</div>
+                </div>
+                <div class="report-stat">
+                    <div class="value" th:text="'Rs. ' + ${#numbers.formatDecimal(totalOutstandingFines, 1, 2)}">Rs. 0.00</div>
+                    <div class="label">Total Outstanding Fines</div>
+                </div>
+                <div class="report-stat">
+                    <div class="value" th:text="${maxOverdueDays > 0} ? ${maxOverdueDays + ' days'} : '—'">—</div>
+                    <div class="label">Most Overdue</div>
+                </div>
+            </div>
+
+            <div class="card" th:if="${overdueLoans != null and !overdueLoans.isEmpty()}">
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                        <tr><th>Book</th><th>Member</th><th>Contact</th><th>Borrowed</th><th>Due</th><th>Days Overdue</th><th>Fine</th><th>Action</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="loan : ${overdueLoans}" style="background: #FDF8F8;">
+                            <td th:text="${loan.book.title}">Book</td>
+                            <td th:text="${loan.member.fullName}">Member</td>
+                            <td th:text="${loan.member.phoneNumber}">Phone</td>
+                            <td th:text="${#temporals.format(loan.borrowedDate, 'dd MMM yyyy')}">Date</td>
+                            <td th:text="${#temporals.format(loan.dueDate, 'dd MMM yyyy')}">Date</td>
+                            <td><span class="badge badge-danger" th:text="${loan.overdueDays + ' days'}">0</span></td>
+                            <td th:text="'Rs. ' + ${#numbers.formatDecimal(loan.fineAmount, 1, 2)}">Rs. 0.00</td>
+                            <td><a th:href="@{/loans/return/{id}(id=${loan.id})}" class="btn btn-sm btn-primary"><i class="bi bi-arrow-return-left"></i> Return</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="empty-state card" th:if="${overdueLoans == null or overdueLoans.isEmpty()}">
+                <i class="bi bi-check-circle" style="color:var(--success);"></i>
+                <h3>All clear</h3>
+                <p>No overdue books at this time. Great work!</p>
+            </div>
+        </div>
+        <div th:replace="~{fragments/footer :: footer}"></div>
+    </div>
+</div>
+</body>
+</html>

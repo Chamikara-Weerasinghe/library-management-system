@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<header class="topbar" th:fragment="topbar">
+    <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle navigation menu" type="button">
+        <i class="bi bi-list"></i>
+    </button>
+    <div class="topbar-left">
+        <span class="topbar-breadcrumb">Library Administration</span>
+        <div class="topbar-title">
+            <h1 th:text="${pageTitle}">Page Title</h1>
+        </div>
+    </div>
+    <div class="topbar-center">
+        <div class="topbar-date" th:if="${headerDate != null}">
+            <i class="bi bi-calendar3"></i>
+            <span th:text="${headerDate}">Date</span>
+        </div>
+        <a th:if="${overdueCount != null and overdueCount > 0}" th:href="@{/loans/overdue}" class="topbar-overdue" title="View overdue books">
+            <i class="bi bi-exclamation-triangle"></i>
+            <span th:text="${overdueCount + ' overdue'}">0 overdue</span>
+        </a>
+    </div>
+    <div class="topbar-user" th:if="${staffName != null}">
+        <span class="topbar-user-name" th:text="${staffName}">Staff</span>
+        <div class="topbar-avatar" th:text="${staffInitials}" th:attr="title=${staffName}">SA</div>
+    </div>
+</header>
+</body>
+</html>

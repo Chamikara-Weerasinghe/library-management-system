@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Return a Book')}"></head>
+<body>
+<div class="app-layout">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div class="main-content">
+        <div th:replace="~{fragments/topbar :: topbar}"></div>
+        <div class="content-area">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+            <div class="page-header">
+                <div class="page-header-content">
+                    <h2>Return a Book</h2>
+                    <p>Search and process book returns</p>
+                </div>
+            </div>
+
+            <form th:action="@{/loans/return}" method="get" class="filter-bar">
+                <div class="form-group" style="flex:2;">
+                    <label for="keyword">Search borrowing records</label>
+                    <input type="text" id="keyword" name="keyword" th:value="${keyword}" class="form-control" placeholder="Book title, member name, membership number...">
+                </div>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Search</button>
+                <a th:href="@{/loans/return}" class="btn btn-secondary">Reset</a>
+            </form>
+
+            <div class="card" th:if="${activeLoans != null and !activeLoans.isEmpty()}">
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead><tr><th>Record ID</th><th>Book</th><th>Member</th><th>Due Date</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody>
+                        <tr th:each="loan : ${activeLoans}">
+                            <td th:text="${loan.id}">1</td>
+                            <td th:text="${loan.book.title}">Book</td>
+                            <td th:text="${loan.member.fullName}">Member</td>
+                            <td th:text="${#temporals.format(loan.dueDate, 'dd MMM yyyy')}">Date</td>
+                            <td>
+                                <span class="badge" th:classappend="${loan.status.name() == 'OVERDUE'} ? 'badge-danger' : 'badge-primary'"
+                                      th:text="${loan.status.name() == 'OVERDUE'} ? 'Overdue' : 'Borrowed'">Status</span>
+                            </td>
+                            <td><a th:href="@{/loans/return/{id}(id=${loan.id})}" class="btn btn-sm btn-primary"><i class="bi bi-arrow-return-left"></i> Return</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="empty-state card" th:if="${activeLoans == null or activeLoans.isEmpty()}">
+                <i class="bi bi-arrow-return-left"></i>
+                <h3>No books to return</h3>
+                <p>There are no active borrowing records to process.</p>
+            </div>
+        </div>
+        <div th:replace="~{fragments/footer :: footer}"></div>
+    </div>
+</div>
+</body>
+</html>

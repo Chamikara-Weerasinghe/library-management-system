@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Access Denied')}"></head>
+<body class="error-page">
+<div class="error-content">
+    <div class="error-code">403</div>
+    <h2>Access Denied</h2>
+    <p>You do not have permission to access this page. Please contact your administrator if you believe this is an error.</p>
+    <div class="error-actions">
+        <a th:href="@{/dashboard}" class="btn btn-primary">Return to Dashboard</a>
+        <button type="button" class="btn btn-secondary" onclick="history.back()">Go Back</button>
+    </div>
+</div>
+</body>
+</html>

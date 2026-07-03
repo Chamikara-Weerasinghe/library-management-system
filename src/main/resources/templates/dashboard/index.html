@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Dashboard')}"></head>
+<body>
+<div class="app-layout">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div class="main-content">
+        <div th:replace="~{fragments/topbar :: topbar}"></div>
+        <div class="content-area">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <div class="dashboard-welcome">
+                <h2>Welcome back, <span th:text="${staffName}">Staff</span></h2>
+                <p><i class="bi bi-calendar3"></i> <span th:text="${currentDate}">Date</span></p>
+            </div>
+
+            <div class="quick-actions-bar">
+                <a th:href="@{/books/add}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Add Book</a>
+                <a th:href="@{/members/add}" class="btn btn-secondary btn-sm"><i class="bi bi-person-plus"></i> Register Member</a>
+                <a th:href="@{/loans/borrow}" class="btn btn-primary btn-sm"><i class="bi bi-arrow-right-circle"></i> Borrow Book</a>
+                <a th:href="@{/loans/return}" class="btn btn-secondary btn-sm"><i class="bi bi-arrow-return-left"></i> Return Book</a>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon emerald"><i class="bi bi-book"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-value" th:text="${stats != null ? stats.totalBooks : 0}">0</span>
+                        <span class="stat-label">Total Books</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green"><i class="bi bi-check-circle"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-value" th:text="${stats != null ? stats.availableCopies : 0}">0</span>
+                        <span class="stat-label">Available Copies</span>
+                        <span class="stat-hint" th:text="${stats != null ? 'of ' + stats.totalCopies + ' total' : 'of 0 total'}">of 0 total</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon grey"><i class="bi bi-people"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-value" th:text="${stats != null ? stats.totalMembers : 0}">0</span>
+                        <span class="stat-label">Total Members</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon emerald"><i class="bi bi-person-check"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-value" th:text="${stats != null ? stats.activeMembers : 0}">0</span>
+                        <span class="stat-label">Active Members</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon gold"><i class="bi bi-journal-arrow-up"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-value" th:text="${stats != null ? stats.borrowedBooks : 0}">0</span>
+                        <span class="stat-label">Currently Borrowed</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon red"><i class="bi bi-exclamation-triangle"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-value" th:text="${stats != null ? stats.overdueBooks : 0}">0</span>
+                        <span class="stat-label">Overdue Books</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green"><i class="bi bi-arrow-return-left"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-value" th:text="${stats != null ? stats.returnedToday : 0}">0</span>
+                        <span class="stat-label">Returned Today</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon gold"><i class="bi bi-cash-coin"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-value" th:text="${stats != null and stats.collectedFines != null ? 'Rs. ' + #numbers.formatDecimal(stats.collectedFines, 1, 2) : 'Rs. 0.00'}">Rs. 0.00</span>
+                        <span class="stat-label">Collected Fines</span>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${overdueLoans != null and !overdueLoans.isEmpty()}" class="warning-section">
+                <h3><i class="bi bi-exclamation-triangle"></i> Overdue Alerts</h3>
+                <div class="warning-item" th:each="loan : ${overdueLoans}">
+                    <span><strong th:text="${loan.book != null ? loan.book.title : 'Unknown book'}">Book</strong> — borrowed by <strong th:text="${loan.member != null ? loan.member.fullName : 'Unknown member'}">Member</strong></span>
+                    <span class="badge badge-danger" th:text="${loan.overdueDays + ' days overdue'}">Overdue</span>
+                    <a th:href="@{/loans/return/{id}(id=${loan.id})}" class="btn btn-sm btn-primary">Return</a>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card full-width">
+                    <div class="card-header"><h3><i class="bi bi-activity"></i> Recent Borrowing Activity</h3></div>
+                    <div class="card-body">
+                        <div class="table-wrapper" th:if="${recentLoans != null and !recentLoans.isEmpty()}">
+                            <table class="data-table compact">
+                                <thead><tr><th>Book</th><th>Member</th><th>Borrowed</th><th>Due</th><th>Status</th></tr></thead>
+                                <tbody>
+                                <tr th:each="loan : ${recentLoans}">
+                                    <td th:text="${loan.book != null ? loan.book.title : '—'}">Book</td>
+                                    <td th:text="${loan.member != null ? loan.member.fullName : '—'}">Member</td>
+                                    <td th:text="${loan.borrowedDate != null ? #temporals.format(loan.borrowedDate, 'dd MMM yyyy') : '—'}">Date</td>
+                                    <td th:text="${loan.dueDate != null ? #temporals.format(loan.dueDate, 'dd MMM yyyy') : '—'}">Date</td>
+                                    <td>
+                                        <span class="badge"
+                                              th:classappend="${loan.status != null and loan.status.name() == 'OVERDUE' ? 'badge-danger' : (loan.status != null and loan.status.name() == 'RETURNED' ? 'badge-success' : (loan.remainingDays <= 3 and loan.remainingDays >= 0 ? 'badge-warning' : 'badge-primary'))}"
+                                              th:text="${loan.status != null and loan.status.name() == 'BORROWED' ? 'Borrowed' : (loan.status != null and loan.status.name() == 'OVERDUE' ? 'Overdue' : 'Returned')}">Status</span>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="empty-state" th:if="${recentLoans == null or recentLoans.isEmpty()}">
+                            <i class="bi bi-journal-text"></i><p>No borrowing activity yet.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3><i class="bi bi-book"></i> Recently Added Books</h3></div>
+                    <div class="card-body">
+                        <div class="table-wrapper" th:if="${recentBooks != null and !recentBooks.isEmpty()}">
+                            <table class="data-table compact">
+                                <thead><tr><th>Title</th><th>Author</th><th>Available</th></tr></thead>
+                                <tbody>
+                                <tr th:each="book : ${recentBooks}">
+                                    <td><a th:href="@{/books/{id}(id=${book.id})}" th:text="${book.title}">Title</a></td>
+                                    <td th:text="${book.author}">Author</td>
+                                    <td th:text="${book.availableCopies + '/' + book.totalCopies}">0/0</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="empty-state" th:if="${recentBooks == null or recentBooks.isEmpty()}"><i class="bi bi-book"></i><p>No books yet.</p></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3><i class="bi bi-people"></i> New Members</h3></div>
+                    <div class="card-body">
+                        <div class="table-wrapper" th:if="${recentMembers != null and !recentMembers.isEmpty()}">
+                            <table class="data-table compact">
+                                <thead><tr><th>Name</th><th>Membership</th><th>Status</th></tr></thead>
+                                <tbody>
+                                <tr th:each="member : ${recentMembers}">
+                                    <td><a th:href="@{/members/{id}(id=${member.id})}" th:text="${member.fullName}">Name</a></td>
+                                    <td th:text="${member.membershipNumber}">MEM-00001</td>
+                                    <td><span class="badge" th:classappend="${member.status.name() == 'ACTIVE'} ? 'badge-success' : 'badge-secondary'" th:text="${member.status}">ACTIVE</span></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="empty-state" th:if="${recentMembers == null or recentMembers.isEmpty()}"><i class="bi bi-people"></i><p>No members yet.</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div th:replace="~{fragments/footer :: footer}"></div>
+    </div>
+</div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

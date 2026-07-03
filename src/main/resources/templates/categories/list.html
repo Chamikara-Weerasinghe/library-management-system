@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Categories')}"></head>
+<body>
+<div class="app-layout">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div class="main-content">
+        <div th:replace="~{fragments/topbar :: topbar}"></div>
+        <div class="content-area">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+            <div class="page-header">
+                <div class="page-header-content">
+                    <h2>Categories</h2>
+                    <p>Organise books into subject categories</p>
+                    <div class="page-header-meta" th:if="${categories != null}">
+                        <span class="page-count"><i class="bi bi-tags"></i> <span th:text="${#lists.size(categories) + ' categories'}">0 categories</span></span>
+                    </div>
+                </div>
+                <div class="page-header-actions">
+                    <a th:href="@{/categories/add}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add Category</a>
+                </div>
+            </div>
+
+            <div class="category-grid" th:if="${categories != null and !categories.isEmpty()}">
+                <div class="category-card" th:each="cat : ${categories}">
+                    <h3 th:text="${cat.name}">Category</h3>
+                    <p th:text="${cat.description != null and !cat.description.isEmpty()} ? ${cat.description} : 'No description provided'">Description</p>
+                    <div class="category-card-meta">
+                        <span><i class="bi bi-book"></i> <span th:text="${cat.bookCount} + ' books'">0 books</span></span>
+                        <span th:text="${cat.createdAt != null} ? ${#temporals.format(cat.createdAt, 'dd MMM yyyy')} : '-'">Date</span>
+                    </div>
+                    <div class="table-actions">
+                        <a th:href="@{/categories/{id}(id=${cat.id})}" class="btn btn-sm btn-secondary" title="View"><i class="bi bi-eye"></i></a>
+                        <a th:href="@{/categories/{id}/edit(id=${cat.id})}" class="btn btn-sm btn-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+                        <button type="button" class="btn btn-sm btn-danger" title="Delete"
+                                th:attr="data-confirm-delete=true, data-url=@{/categories/{id}/delete(id=${cat.id})}, data-name=${cat.name}">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="empty-state card" th:if="${categories == null or categories.isEmpty()}">
+                <i class="bi bi-tags"></i>
+                <h3>No categories yet</h3>
+                <p>Create categories to organise your book catalogue.</p>
+                <a th:href="@{/categories/add}" class="btn btn-primary">Add Category</a>
+            </div>
+        </div>
+        <div th:replace="~{fragments/footer :: footer}"></div>
+    </div>
+</div>
+<div th:replace="~{fragments/confirm-modal :: confirmModal}"></div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+# Maven build files
+target/
+*.jar
+*.war
+
+# Local Maven download
+apache-maven-3.9.6/
+maven.zip
+
+# VS Code
+.vscode/
+
+# IntelliJ
+.idea/
+*.iml
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# Environment files and secrets
+.env
+.env.*
+application-local.properties
+
+# Logs
+*.log
+logs/
+
+# Operating system files
+.DS_Store
+Thumbs.db

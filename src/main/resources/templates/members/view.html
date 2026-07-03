@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Member Profile')}"></head>
+<body>
+<div class="app-layout">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div class="main-content">
+        <div th:replace="~{fragments/topbar :: topbar}"></div>
+        <div class="content-area">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <div class="profile-header">
+                <div class="profile-avatar" th:text="${#strings.toUpperCase(#strings.substring(member.fullName,0,1))}">M</div>
+                <div class="profile-info">
+                    <h2 th:text="${member.fullName}">Member</h2>
+                    <div class="profile-meta">
+                        <span><i class="bi bi-credit-card"></i> <span th:text="${member.membershipNumber}">MEM-00001</span></span>
+                        <span class="badge" th:classappend="${member.status.name() == 'ACTIVE'} ? 'badge-success' : (${member.status.name() == 'SUSPENDED'} ? 'badge-danger' : 'badge-secondary')" th:text="${member.status}">ACTIVE</span>
+                    </div>
+                </div>
+                <div class="page-header-actions" style="margin-left:auto;">
+                    <a th:href="@{/members/{id}/edit(id=${member.id})}" class="btn btn-primary"><i class="bi bi-pencil"></i> Edit</a>
+                    <a th:href="@{/members}" class="btn btn-secondary">Back</a>
+                </div>
+            </div>
+
+            <div class="stats-grid" style="margin-bottom:1.5rem;">
+                <div class="stat-card">
+                    <div class="stat-icon emerald"><i class="bi bi-journal-text"></i></div>
+                    <div class="stat-info"><span class="stat-value" th:text="${totalBorrowed}">0</span><span class="stat-label">Total Borrowed</span></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon gold"><i class="bi bi-journal-check"></i></div>
+                    <div class="stat-info"><span class="stat-value" th:text="${activeLoans != null ? activeLoans.size() : 0}">0</span><span class="stat-label">Active Borrowed Books</span></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon red"><i class="bi bi-exclamation-triangle"></i></div>
+                    <div class="stat-info"><span class="stat-value" th:text="${totalOverdue}">0</span><span class="stat-label">Overdue Records</span></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon amber"><i class="bi bi-cash-coin"></i></div>
+                    <div class="stat-info"><span class="stat-value" th:text="'Rs. ' + ${#numbers.formatDecimal(outstandingFines, 1, 2)}">Rs. 0.00</span><span class="stat-label">Outstanding Fines</span></div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header"><h3><i class="bi bi-person"></i> Contact Details</h3></div>
+                    <div class="card-body">
+                        <div class="detail-grid">
+                            <div class="detail-item"><label>Email</label><span th:text="${member.email}">Email</span></div>
+                            <div class="detail-item"><label>Phone</label><span th:text="${member.phoneNumber}">Phone</span></div>
+                            <div class="detail-item"><label>Joined Date</label><span th:text="${member.joinedDate != null} ? ${#temporals.format(member.joinedDate, 'dd MMM yyyy')} : '-'">Date</span></div>
+                            <div class="detail-item"><label>Address</label><span th:text="${member.address != null and !member.address.isEmpty()} ? ${member.address} : 'Not provided'">Address</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" th:if="${activeLoans != null and !activeLoans.isEmpty()}">
+                    <div class="card-header"><h3><i class="bi bi-journal-check"></i> Active Borrowed Books</h3></div>
+                    <div class="card-body">
+                        <table class="data-table compact">
+                            <thead><tr><th>Book</th><th>Borrowed</th><th>Due</th><th>Status</th></tr></thead>
+                            <tbody>
+                            <tr th:each="loan : ${activeLoans}">
+                                <td th:text="${loan.book.title}">Book</td>
+                                <td th:text="${#temporals.format(loan.borrowedDate, 'dd MMM yyyy')}">Date</td>
+                                <td th:text="${#temporals.format(loan.dueDate, 'dd MMM yyyy')}">Date</td>
+                                <td><span class="badge" th:classappend="${loan.status.name() == 'OVERDUE'} ? 'badge-danger' : (${loan.remainingDays <= 3 and loan.remainingDays >= 0} ? 'badge-warning' : 'badge-primary')" th:text="${loan.status.name() == 'OVERDUE'} ? 'Overdue' : 'Borrowed'">Status</span></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card full-width">
+                    <div class="card-header"><h3><i class="bi bi-clock-history"></i> Borrowing History</h3></div>
+                    <div class="card-body">
+                        <div class="table-wrapper" th:if="${allLoans != null and !allLoans.isEmpty()}">
+                            <table class="data-table compact">
+                                <thead><tr><th>Book</th><th>Borrowed</th><th>Due</th><th>Returned</th><th>Status</th><th>Fine</th></tr></thead>
+                                <tbody>
+                                <tr th:each="loan : ${allLoans}">
+                                    <td th:text="${loan.book.title}">Book</td>
+                                    <td th:text="${#temporals.format(loan.borrowedDate, 'dd MMM yyyy')}">Date</td>
+                                    <td th:text="${#temporals.format(loan.dueDate, 'dd MMM yyyy')}">Date</td>
+                                    <td th:text="${loan.returnedDate != null} ? ${#temporals.format(loan.returnedDate, 'dd MMM yyyy')} : '—'">—</td>
+                                    <td><span class="badge" th:classappend="${loan.status.name() == 'RETURNED'} ? 'badge-success' : (${loan.status.name() == 'OVERDUE'} ? 'badge-danger' : 'badge-primary')" th:text="${loan.status.name() == 'RETURNED'} ? 'Returned' : (${loan.status.name() == 'OVERDUE'} ? 'Overdue' : 'Borrowed')">Status</span></td>
+                                    <td th:text="'Rs. ' + ${#numbers.formatDecimal(loan.fineAmount, 1, 2)}">Rs. 0.00</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="empty-state" th:if="${allLoans == null or allLoans.isEmpty()}"><p>No borrowing history recorded.</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div th:replace="~{fragments/footer :: footer}"></div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="pagination(page)" class="pagination-nav" th:if="${page != null and page.totalPages > 1}" aria-label="Pagination">
+    <div class="pagination-info">
+        Showing <span th:text="${page.number * page.size + 1}">1</span>–<span th:text="${page.number * page.size + page.numberOfElements}">10</span>
+        of <span th:text="${page.totalElements}">100</span>
+    </div>
+    <div class="pagination-links">
+        <a th:if="${page.hasPrevious()}"
+           th:href="@{${currentPath}(page=${page.number - 1}, keyword=${keyword}, categoryId=${categoryId}, status=${status}, sortBy=${sortBy}, sortDir=${sortDir}, fromDate=${fromDate}, toDate=${toDate}, startDate=${startDate}, endDate=${endDate}, memberStatus=${memberStatus})}"
+           class="page-link" aria-label="Previous page"><i class="bi bi-chevron-left"></i></a>
+        <span th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"
+              th:if="${i >= page.number - 2 and i <= page.number + 2}">
+            <a th:href="@{${currentPath}(page=${i}, keyword=${keyword}, categoryId=${categoryId}, status=${status}, sortBy=${sortBy}, sortDir=${sortDir}, fromDate=${fromDate}, toDate=${toDate}, startDate=${startDate}, endDate=${endDate}, memberStatus=${memberStatus})}"
+               th:text="${i + 1}"
+               th:class="${i == page.number} ? 'page-link active' : 'page-link'"
+               th:attr="aria-current=${i == page.number} ? 'page' : null">1</a>
+        </span>
+        <a th:if="${page.hasNext()}"
+           th:href="@{${currentPath}(page=${page.number + 1}, keyword=${keyword}, categoryId=${categoryId}, status=${status}, sortBy=${sortBy}, sortDir=${sortDir}, fromDate=${fromDate}, toDate=${toDate}, startDate=${startDate}, endDate=${endDate}, memberStatus=${memberStatus})}"
+           class="page-link" aria-label="Next page"><i class="bi bi-chevron-right"></i></a>
+    </div>
+</nav>
+</body>
+</html>

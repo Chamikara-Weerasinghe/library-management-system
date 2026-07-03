@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Category Details')}"></head>
+<body>
+<div class="app-layout">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div class="main-content">
+        <div th:replace="~{fragments/topbar :: topbar}"></div>
+        <div class="content-area">
+            <div class="page-header">
+                <div class="page-header-content">
+                    <h2 th:text="${category.name}">Category</h2>
+                    <p>Category details and book count</p>
+                </div>
+                <div class="page-header-actions">
+                    <a th:href="@{/categories/{id}/edit(id=${category.id})}" class="btn btn-primary"><i class="bi bi-pencil"></i> Edit</a>
+                    <a th:href="@{/categories}" class="btn btn-secondary">Back</a>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <div class="detail-grid">
+                        <div class="detail-item"><label>Category Name</label><span th:text="${category.name}">Name</span></div>
+                        <div class="detail-item"><label>Books in Category</label><span th:text="${bookCount}">0</span></div>
+                        <div class="detail-item"><label>Created</label><span th:text="${category.createdAt != null} ? ${#temporals.format(category.createdAt, 'dd MMM yyyy')} : '-'">Date</span></div>
+                        <div class="detail-item"><label>Last Updated</label><span th:text="${category.updatedAt != null} ? ${#temporals.format(category.updatedAt, 'dd MMM yyyy')} : '-'">Date</span></div>
+                    </div>
+                    <div class="detail-item mt-2" th:if="${category.description != null and !category.description.isEmpty()}">
+                        <label>Description</label>
+                        <p th:text="${category.description}">Description</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div th:replace="~{fragments/footer :: footer}"></div>
+    </div>
+</div>
+</body>
+</html>

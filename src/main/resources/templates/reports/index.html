@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Reports')}"></head>
+<body>
+<div class="app-layout">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div class="main-content">
+        <div th:replace="~{fragments/topbar :: topbar}"></div>
+        <div class="content-area">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+            <div class="page-header">
+                <div class="page-header-content">
+                    <h2>Reports</h2>
+                    <p>Library analytics and data exports</p>
+                </div>
+            </div>
+
+            <form th:action="@{/reports}" method="get" class="filter-bar">
+                <div class="form-group">
+                    <label for="startDate">Start Date</label>
+                    <input type="date" id="startDate" name="startDate" th:value="${startDate}" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="endDate">End Date</label>
+                    <input type="date" id="endDate" name="endDate" th:value="${endDate}" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="categoryId">Category</label>
+                    <select id="categoryId" name="categoryId" class="form-control">
+                        <option value="">All Categories</option>
+                        <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}" th:selected="${categoryId != null and categoryId == cat.id}"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="memberStatus">Member Status</label>
+                    <select id="memberStatus" name="memberStatus" class="form-control">
+                        <option value="">All Status</option>
+                        <option th:each="s : ${T(com.chamikara.librarymanagement.enums.MemberStatus).values()}" th:value="${s}" th:text="${s}" th:selected="${memberStatus == s}"></option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-funnel"></i> Apply Filters</button>
+                <a th:href="@{/reports}" class="btn btn-secondary">Reset</a>
+            </form>
+
+            <div class="report-stats-row">
+                <div class="report-stat">
+                    <div class="value" th:text="${report.overdueLoans}">0</div>
+                    <div class="label">Overdue Records</div>
+                </div>
+                <div class="report-stat">
+                    <div class="value" th:text="'Rs. ' + ${#numbers.formatDecimal(report.totalCollectedFines, 1, 2)}">Rs. 0.00</div>
+                    <div class="label">Collected Fines</div>
+                </div>
+                <div class="report-stat">
+                    <div class="value" th:text="'Rs. ' + ${#numbers.formatDecimal(report.totalOutstandingFines, 1, 2)}">Rs. 0.00</div>
+                    <div class="label">Outstanding Fines</div>
+                </div>
+            </div>
+
+            <div class="report-grid">
+                <div class="card">
+                    <div class="card-header"><h3><i class="bi bi-pie-chart"></i> Books by Category</h3></div>
+                    <div class="card-body">
+                        <div class="bar-chart" th:if="${report.booksByCategory != null and !report.booksByCategory.isEmpty()}">
+                            <div class="bar-item" th:each="item : ${report.booksByCategory}">
+                                <span class="bar-label" th:text="${item.categoryName}" th:title="${item.categoryName}">Category</span>
+                                <div class="bar-track">
+                                    <div class="bar-fill" th:style="'width:' + ${item.count * 100 / (report.booksByCategory[0].count > 0 ? report.booksByCategory[0].count : 1)} + '%'" th:text="${item.count}">0</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="empty-state" th:if="${report.booksByCategory == null or report.booksByCategory.isEmpty()}"><p>No data available.</p></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h3><i class="bi bi-trophy"></i> Most Borrowed Books</h3></div>
+                    <div class="card-body">
+                        <div class="bar-chart" th:if="${report.mostBorrowedBooks != null and !report.mostBorrowedBooks.isEmpty()}">
+                            <div class="bar-item" th:each="item : ${report.mostBorrowedBooks}">
+                                <span class="bar-label" th:text="${item.bookTitle}" th:title="${item.bookTitle}">Book</span>
+                                <div class="bar-track">
+                                    <div class="bar-fill gold" th:style="'width:' + ${item.count * 100 / (report.mostBorrowedBooks[0].count > 0 ? report.mostBorrowedBooks[0].count : 1)} + '%'" th:text="${item.count}">0</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="empty-state" th:if="${report.mostBorrowedBooks == null or report.mostBorrowedBooks.isEmpty()}"><p>No data available.</p></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h3><i class="bi bi-people"></i> Top Members</h3></div>
+                    <div class="card-body">
+                        <div class="table-wrapper" th:if="${report.topBorrowingMembers != null and !report.topBorrowingMembers.isEmpty()}">
+                            <table class="data-table compact">
+                                <thead><tr><th>Member</th><th>Membership</th><th>Borrowings</th></tr></thead>
+                                <tbody>
+                                <tr th:each="item : ${report.topBorrowingMembers}">
+                                    <td th:text="${item.memberName}">Name</td>
+                                    <td th:text="${item.membershipNumber}">MEM</td>
+                                    <td th:text="${item.count}">0</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="empty-state" th:if="${report.topBorrowingMembers == null or report.topBorrowingMembers.isEmpty()}"><p>No data available.</p></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h3><i class="bi bi-graph-up"></i> Monthly Borrowing</h3></div>
+                    <div class="card-body">
+                        <div class="bar-chart" th:if="${report.monthlyBorrowings != null and !report.monthlyBorrowings.isEmpty()}">
+                            <div class="bar-item" th:each="item : ${report.monthlyBorrowings}">
+                                <span class="bar-label" th:text="${item.monthName}">Month</span>
+                                <div class="bar-track">
+                                    <div class="bar-fill" th:style="'width:' + ${item.count * 100 / (report.monthlyBorrowings[0].count > 0 ? report.monthlyBorrowings[0].count : 1)} + '%'" th:text="${item.count}">0</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="empty-state" th:if="${report.monthlyBorrowings == null or report.monthlyBorrowings.isEmpty()}"><p>No data available.</p></div>
+                    </div>
+                </div>
+
+                <div class="card full-width">
+                    <div class="card-header"><h3><i class="bi bi-graph-down"></i> Monthly Returns</h3></div>
+                    <div class="card-body">
+                        <div class="bar-chart" th:if="${report.monthlyReturns != null and !report.monthlyReturns.isEmpty()}">
+                            <div class="bar-item" th:each="item : ${report.monthlyReturns}">
+                                <span class="bar-label" th:text="${item.monthName}">Month</span>
+                                <div class="bar-track">
+                                    <div class="bar-fill gold" th:style="'width:' + ${item.count * 100 / (report.monthlyReturns[0].count > 0 ? report.monthlyReturns[0].count : 1)} + '%'" th:text="${item.count}">0</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="empty-state" th:if="${report.monthlyReturns == null or report.monthlyReturns.isEmpty()}"><p>No data available.</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-2">
+                <div class="card-header"><h3><i class="bi bi-download"></i> Export Data</h3></div>
+                <div class="card-body">
+                    <p class="mb-1">Download library data as CSV files for external analysis.</p>
+                    <div class="export-links">
+                        <a th:href="@{/reports/export/books}" class="btn btn-secondary btn-sm"><i class="bi bi-file-earmark-spreadsheet"></i> Export Books</a>
+                        <a th:href="@{/reports/export/members}" class="btn btn-secondary btn-sm"><i class="bi bi-file-earmark-spreadsheet"></i> Export Members</a>
+                        <a th:href="@{/reports/export/loans(startDate=${startDate}, endDate=${endDate}, categoryId=${categoryId}, memberStatus=${memberStatus})}" class="btn btn-secondary btn-sm"><i class="bi bi-file-earmark-spreadsheet"></i> Export Borrowing Records</a>
+                        <a th:href="@{/reports/export/overdue}" class="btn btn-secondary btn-sm"><i class="bi bi-file-earmark-spreadsheet"></i> Export Overdue Records</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div th:replace="~{fragments/footer :: footer}"></div>
+    </div>
+</div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>
